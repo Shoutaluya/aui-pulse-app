@@ -57,16 +57,14 @@ export default function AppSidebar() {
       <SidebarMenu className="flex-1 px-2">
         {menuItems.map(item => (
           <SidebarMenuItem key={item.href}>
-            <Link href={item.href} legacyBehavior passHref>
+            <Link href={item.href} passHref>
               <SidebarMenuButton
+                as="a"
                 isActive={pathname === item.href}
                 tooltip={{ children: item.label }}
-                asChild
               >
-                <a>
-                  <item.icon />
-                  <span>{item.label}</span>
-                </a>
+                <item.icon />
+                <span>{item.label}</span>
               </SidebarMenuButton>
             </Link>
           </SidebarMenuItem>

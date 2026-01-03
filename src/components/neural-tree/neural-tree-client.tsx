@@ -46,11 +46,9 @@ const TopicNode = ({ topic, onComplete }: TopicNodeProps) => {
                 <CardDescription className="text-xs pt-1">{topic.description}</CardDescription>
             </CardHeader>
             <CardFooter className="flex justify-between gap-2">
-                <Link href={`/reader/${topic.id}`} passHref legacyBehavior>
-                    <Button variant="outline" size="sm" asChild disabled={!topic.isUnlocked}>
-                        <a><BookOpen className="mr-2 h-4 w-4"/>Read</a>
-                    </Button>
-                </Link>
+                <Button variant="outline" size="sm" asChild disabled={!topic.isUnlocked}>
+                    <Link href={`/reader/${topic.id}`}><BookOpen className="mr-2 h-4 w-4"/>Read</Link>
+                </Button>
                 <Button 
                     variant={topic.isCompleted ? 'secondary' : 'default'} 
                     size="sm" 
