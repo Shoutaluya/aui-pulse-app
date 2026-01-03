@@ -112,7 +112,7 @@ export const leaderboard: LeaderboardUser[] = [
     { rank: 1, name: 'Nova', avatarId: 'user-avatar-2', points: 42000, isCurrentUser: false },
     { rank: 2, name: 'Orion', avatarId: 'user-avatar-3', points: 39500, isCurrentUser: false },
     { rank: 3, name: 'Lyra', avatarId: 'user-avatar-4', points: 38100, isCurrentUser: false },
-    { rank: 4, name: 'Alex Ryder', avatarId: 'user-avatar-1', points: 35250, isCurrentUser: true },
+    { rank: 4, name: 'aghogho aluya', avatarId: 'user-avatar-1', points: 35250, isCurrentUser: true },
     { rank: 5, name: 'Cygnus', avatarId: 'user-avatar-5', points: 33400, isCurrentUser: false },
     { rank: 6, name: 'Vela', avatarId: 'user-avatar-6', points: 31000, isCurrentUser: false },
 ];

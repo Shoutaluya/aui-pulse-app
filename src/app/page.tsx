@@ -40,14 +40,14 @@ export default function Home() {
       <Card className="col-span-1 md:col-span-1 lg:col-span-2 bg-card/50 backdrop-blur-sm">
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle className="font-headline">Welcome back, Alex!</CardTitle>
+            <CardTitle className="font-headline">Welcome back, Aghogho!</CardTitle>
             <CardDescription>
               Rank #{currentUser?.rank} | {currentUser?.points.toLocaleString()} Points
             </CardDescription>
           </div>
           <Avatar className="h-12 w-12">
              <AvatarImage src={PlaceHolderImages.find(img => img.id === 'user-avatar-1')?.imageUrl} alt="User Avatar" />
-             <AvatarFallback>AU</AvatarFallback>
+             <AvatarFallback>AA</AvatarFallback>
           </Avatar>
         </CardHeader>
         <CardContent>

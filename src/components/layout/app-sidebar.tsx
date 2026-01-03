@@ -89,11 +89,11 @@ export default function AppSidebar() {
         <div className="flex items-center gap-3 p-2">
           <Avatar className="h-10 w-10">
             <AvatarImage src={PlaceHolderImages.find(img => img.id === 'user-avatar-1')?.imageUrl} alt="User Avatar" />
-            <AvatarFallback>AU</AvatarFallback>
+            <AvatarFallback>AA</AvatarFallback>
           </Avatar>
           <div className="flex flex-col overflow-hidden whitespace-nowrap transition-opacity duration-200 group-data-[collapsible=icon]:opacity-0">
-            <span className="font-semibold">Alex Ryder</span>
-            <span className="text-xs text-muted-foreground">alex.ryder@aui.ma</span>
+            <span className="font-semibold">aghogho aluya</span>
+            <span className="text-xs text-muted-foreground">aghoghoaluya@gmail.com</span>
           </div>
         </div>
       </SidebarFooter>
