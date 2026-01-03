@@ -1,8 +1,8 @@
 'use client';
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import type { Topic } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import {
@@ -34,26 +34,32 @@ const TopicNode = ({ topic, onComplete }: TopicNodeProps) => {
         }
     };
     
-    const nodeStateClasses = {
-        locked: 'bg-gray-700/30',
-        unlocked: 'bg-white animate-pulse-slow',
-        mastered: 'bg-primary shadow-[0_0_15px] shadow-primary',
-    }
-
-    const currentState = topic.isCompleted ? 'mastered' : topic.isUnlocked ? 'unlocked' : 'locked';
+    const isLocked = !topic.isUnlocked;
+    const isUnlocked = topic.isUnlocked && !topic.isCompleted;
+    const isMastered = topic.isCompleted;
 
     return (
         <Popover>
             <PopoverTrigger asChild>
                  <div
                     className={cn(
-                        "absolute w-4 h-4 rounded-full transition-all duration-500 cursor-pointer",
-                        nodeStateClasses[currentState],
-                        isFlashing && 'bg-white shadow-[0_0_25px_5px] shadow-white',
-                        isGlowing && 'shadow-lg shadow-primary/50 ring-2 ring-primary'
+                        "absolute cursor-pointer transition-all duration-500 flex items-center justify-center",
+                        isLocked && "pointer-events-none",
+                        isFlashing && 'z-20'
                     )}
                     style={{ left: `${topic.position.x}%`, top: `${topic.position.y}%`, transform: 'translate(-50%, -50%)' }}
-                />
+                >
+                    {isUnlocked && <div className="h-6 w-6 absolute rounded-full bg-white animate-glow"></div>}
+                    {isMastered && <div className="h-6 w-6 absolute rounded-full bg-primary animate-glow"></div>}
+                    <div className={cn(
+                        "h-2.5 w-2.5 rounded-full transition-colors duration-500 relative",
+                        isLocked && "bg-slate-700",
+                        isUnlocked && "bg-white",
+                        isMastered && "bg-primary",
+                        isFlashing && "bg-white scale-150 shadow-[0_0_25px_5px] shadow-white"
+                    )}>
+                    </div>
+                </div>
             </PopoverTrigger>
             {topic.isUnlocked && (
                  <PopoverContent className="w-56" align="start">
@@ -63,16 +69,18 @@ const TopicNode = ({ topic, onComplete }: TopicNodeProps) => {
                             <p className="text-sm text-muted-foreground">{topic.description}</p>
                         </div>
                         <div className="flex justify-between gap-2">
-                            <Button variant="outline" size="sm" asChild>
+                             <Button variant="outline" size="sm" asChild>
                                 <Link href={`/reader/${topic.id}`}><BookOpen className="mr-2 h-4 w-4"/>Read</Link>
                             </Button>
                             <Button 
-                                variant={topic.isCompleted ? 'secondary' : 'default'} 
+                                variant={isMastered ? 'secondary' : 'default'} 
                                 size="sm" 
                                 onClick={handleComplete} 
-                                disabled={topic.isCompleted}
+                                disabled={isMastered}
+                                className="disabled:cursor-not-allowed"
                             >
-                                {topic.isCompleted ? 'Mastered' : 'Complete'}
+                                {isMastered ? 'Mastered' : 'Complete'}
+                                {isMastered && <Sparkles className="ml-2 h-4 w-4 text-primary" />}
                             </Button>
                         </div>
                     </div>
@@ -91,7 +99,7 @@ export default function NeuralTreeClient({ initialTopics }: { initialTopics: Top
     
     setTopics(prevTopics => {
       const newTopics = prevTopics.map(t => 
-        t.id === topicId ? { ...t, isCompleted: true } : t
+        t.id === topicId ? { ...t, isCompleted: true, isUnlocked: true } : t
       );
       
       const updatedTopics = newTopics.map(t => {
@@ -111,8 +119,13 @@ export default function NeuralTreeClient({ initialTopics }: { initialTopics: Top
     });
 
     nextUnlockedTopics.forEach(unlockedTopicId => {
-        const connId = `${topicId}-${unlockedTopicId}`;
-        setAnimatedConnections(prev => new Set(prev).add(connId));
+        const prereqs = topics.find(t => t.id === unlockedTopicId)?.prerequisites || [];
+        prereqs.forEach(prereqId => {
+            const connId = `${prereqId}-${unlockedTopicId}`;
+             if(prereqId === topicId){
+                setAnimatedConnections(prev => new Set(prev).add(connId));
+            }
+        });
     });
   };
 
@@ -123,24 +136,15 @@ export default function NeuralTreeClient({ initialTopics }: { initialTopics: Top
         if (!prereq) return null;
         return { id: `${prereq.id}-${topic.id}`, from: prereq, to: topic };
       })
-    ).filter(Boolean);
+    ).filter((c): c is { id: string; from: Topic; to: Topic } => c !== null);
   }, [topics]);
 
   return (
     <>
-      <svg className="absolute top-0 left-0 w-full h-full" style={{ zIndex: 0 }}>
-        <defs>
-            <marker id="arrow-gold" markerWidth="10" markerHeight="7" refX="8" refY="3.5" orient="auto">
-                <polygon points="0 0, 10 3.5, 0 7" fill="hsl(var(--primary))" />
-            </marker>
-             <marker id="arrow-grey" markerWidth="10" markerHeight="7" refX="8" refY="3.5" orient="auto">
-                <polygon points="0 0, 10 3.5, 0 7" fill="hsl(var(--border))" />
-            </marker>
-        </defs>
-        {connections.map((conn, index) => {
-          if (!conn) return null;
+      <svg className="absolute top-0 left-0 w-full h-full" style={{ zIndex: 1 }}>
+        {connections.map((conn) => {
           const { from, to, id } = conn;
-          const isMastered = to.isUnlocked;
+          const isUnlocked = from.isCompleted;
           const isAnimating = animatedConnections.has(id);
 
           return (
@@ -150,9 +154,10 @@ export default function NeuralTreeClient({ initialTopics }: { initialTopics: Top
                 y1={`${from.position.y}%`}
                 x2={`${to.position.x}%`}
                 y2={`${to.position.y}%`}
-                stroke={isMastered ? 'hsl(var(--primary))' : 'hsl(var(--border))'}
-                strokeWidth="1"
-                className="transition-all duration-500"
+                stroke={isUnlocked ? 'hsl(var(--primary))' : 'hsl(var(--border))'}
+                strokeWidth="0.5"
+                strokeOpacity={isUnlocked ? 0.5 : 0.2}
+                className="transition-all duration-1000"
               />
                {isAnimating && (
                  <line
@@ -161,17 +166,17 @@ export default function NeuralTreeClient({ initialTopics }: { initialTopics: Top
                     x2={`${to.position.x}%`}
                     y2={`${to.position.y}%`}
                     stroke="hsl(var(--primary))"
-                    strokeWidth="1.5"
+                    strokeWidth="1"
                     className="animate-energy-beam"
                 >
                     <style>{`
                         @keyframes energy-beam {
-                            from { stroke-dashoffset: 200; }
-                            to { stroke-dashoffset: 0; }
+                            from { stroke-dashoffset: 200; opacity: 1; }
+                            to { stroke-dashoffset: 0; opacity: 1; }
                         }
                         .animate-energy-beam {
                             stroke-dasharray: 200;
-                            animation: energy-beam 1s linear forwards;
+                            animation: energy-beam 0.7s ease-out forwards;
                         }
                     `}</style>
                  </line>
@@ -180,7 +185,7 @@ export default function NeuralTreeClient({ initialTopics }: { initialTopics: Top
           );
         })}
       </svg>
-      <div className="relative w-full h-full">
+      <div className="relative w-full h-full z-10">
         {topics.map(topic => (
             <TopicNode key={topic.id} topic={topic} onComplete={handleCompleteTopic} />
         ))}
