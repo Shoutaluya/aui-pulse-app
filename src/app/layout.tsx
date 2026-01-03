@@ -4,6 +4,7 @@ import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import AppSidebar from '@/components/layout/app-sidebar';
 import AppHeader from '@/components/layout/app-header';
 import { Toaster } from '@/components/ui/toaster';
+import { EnergyProvider } from '@/hooks/use-energy-provider';
 
 export const metadata: Metadata = {
   title: 'AUI Pulse',
@@ -26,18 +27,20 @@ export default function RootLayout({
         />
       </head>
       <body className="font-body antialiased">
-        <SidebarProvider>
-          <div className="flex min-h-screen">
-            <AppSidebar />
-            <div className="flex flex-1 flex-col">
-              <AppHeader />
-              <SidebarInset>
-                <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
-              </SidebarInset>
+        <EnergyProvider>
+            <SidebarProvider>
+            <div className="flex min-h-screen">
+                <AppSidebar />
+                <div className="flex flex-1 flex-col">
+                <AppHeader />
+                <SidebarInset>
+                    <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+                </SidebarInset>
+                </div>
             </div>
-          </div>
-          <Toaster />
-        </SidebarProvider>
+            <Toaster />
+            </SidebarProvider>
+        </EnergyProvider>
       </body>
     </html>
   );

@@ -24,7 +24,8 @@ import { Slider } from '@/components/ui/slider';
 import { topics } from '@/lib/mock-data';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
-import { Terminal } from 'lucide-react';
+import { Terminal, Zap } from 'lucide-react';
+import { useEnergy } from '@/hooks/use-energy';
 
 const availableTopics = topics
   .filter(t => t.isCompleted)
@@ -44,6 +45,7 @@ type ExamConfigFormProps = {
 };
 
 export default function ExamConfigForm({ onGenerate, error }: ExamConfigFormProps) {
+  const { energy, spendEnergy } = useEnergy();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -52,6 +54,14 @@ export default function ExamConfigForm({ onGenerate, error }: ExamConfigFormProp
       numberOfQuestions: 5,
     },
   });
+
+  const hasEnoughEnergy = energy >= 1;
+
+  const handleSubmit = (data: z.infer<typeof formSchema>) => {
+    if (spendEnergy(1)) {
+        onGenerate(data);
+    }
+  }
 
   return (
     <Card className="max-w-2xl mx-auto">
@@ -68,7 +78,7 @@ export default function ExamConfigForm({ onGenerate, error }: ExamConfigFormProp
             </Alert>
         )}
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onGenerate)} className="space-y-8">
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
             <FormField
               control={form.control}
               name="topics"
@@ -163,8 +173,13 @@ export default function ExamConfigForm({ onGenerate, error }: ExamConfigFormProp
               )}
             />
 
-            <Button type="submit" size="lg" className="w-full">
-              Challenge The Oracle
+            <Button type="submit" size="lg" className="w-full" disabled={!hasEnoughEnergy}>
+                {hasEnoughEnergy ? (
+                    'Challenge The Oracle (1 Energy)'
+                ) : (
+                    'Not Enough Energy'
+                )}
+                 <Zap className="ml-2 h-4 w-4" />
             </Button>
           </form>
         </Form>

@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, GraduationCap, CheckCircle } from 'lucide-react';
+import { Bell, GraduationCap, CheckCircle, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SidebarTrigger } from '@/components/ui/sidebar';
@@ -9,10 +9,12 @@ import { Separator } from '../ui/separator';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Badge } from '../ui/badge';
+import { useEnergy } from '@/hooks/use-energy';
 
 export default function AppHeader() {
   const isMobile = useIsMobile();
   const unreadCount = notifications.filter(n => !n.read).length;
+  const { energy } = useEnergy();
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center justify-between border-b bg-background/80 px-4 backdrop-blur-sm sm:px-6 lg:px-8">
@@ -22,6 +24,10 @@ export default function AppHeader() {
         <h1 className="font-headline text-xl font-semibold tracking-tight">AUI Pulse</h1>
       </div>
       <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
+            <Zap className="h-5 w-5 text-primary" />
+            <span className="font-bold text-lg">{energy}/10</span>
+        </div>
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" className="relative">
