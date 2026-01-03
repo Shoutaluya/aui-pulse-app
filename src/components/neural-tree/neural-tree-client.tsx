@@ -2,7 +2,7 @@
 import { useState, useMemo } from 'react';
 import type { Topic } from '@/lib/types';
 import { Button } from '@/components/ui/button';
-import { BookOpen, Sparkles, Lock } from 'lucide-react';
+import { BookOpen, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import {
