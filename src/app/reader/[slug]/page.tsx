@@ -3,6 +3,20 @@ import { Button } from "@/components/ui/button";
 import { Check, BookOpen } from "lucide-react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { useEnergy } from "@/hooks/use-energy";
+
+const MarkAsCompleteButton = () => {
+    // This is a placeholder for the logic to mark a topic as complete.
+    // In a real app, this would involve updating the state.
+    // For now, we just link back to the neural tree.
+    return (
+        <Link href="/neural-tree">
+            <Button size="lg">
+                <Check className="mr-2 h-5 w-5" /> Mark as Complete
+            </Button>
+        </Link>
+    )
+}
 
 export default function ReaderPage({ params }: { params: { slug: string } }) {
     const topic = topics.find(t => t.id === params.slug);
@@ -46,9 +60,7 @@ export default function ReaderPage({ params }: { params: { slug: string } }) {
                         <BookOpen className="mr-2 h-5 w-5" /> Back to Neural Tree
                     </Button>
                 </Link>
-                <Button size="lg">
-                    <Check className="mr-2 h-5 w-5" /> Mark as Complete
-                </Button>
+                <MarkAsCompleteButton />
             </div>
         </div>
     );
